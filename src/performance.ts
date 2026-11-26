@@ -3,7 +3,7 @@ import type { QualityMode, QualityTier } from './types'
 export const QUALITY = {
   low: { maxDpr: 1, maxPixels: 780_000, iterations: 3 },
   medium: { maxDpr: 1.45, maxPixels: 1_850_000, iterations: 5 },
-  high: { maxDpr: 2, maxPixels: 3_250_000, iterations: 7 },
+  high: { maxDpr: __MINITOOL__ ? 1.5 : 2, maxPixels: __MINITOOL__ ? 2_000_000 : 3_250_000, iterations: 7 },
 } satisfies Record<QualityTier, { maxDpr: number; maxPixels: number; iterations: number }>
 
 const tiers: QualityTier[] = ['low', 'medium', 'high']
@@ -12,7 +12,7 @@ function initialQuality(device: Navigator & { deviceMemory?: number }): QualityT
   const cores = device.hardwareConcurrency
   const memory = device.deviceMemory
   if ((cores > 0 && cores <= 2) || (memory !== undefined && memory <= 2)) return 'low'
-  if (cores >= 6 && (memory === undefined || memory > 4)) return 'high'
+  if (!__MINITOOL__ && cores >= 6 && (memory === undefined || memory > 4)) return 'high'
   return 'medium'
 }
 

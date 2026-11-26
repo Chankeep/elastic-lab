@@ -1,12 +1,12 @@
 # ELASTIC LAB
 
-ELASTIC LAB 是一个全屏 WebGL 2 软体实验。底部可以切换橡胶小黄鸭、果冻、液态金属和硅胶。
+ELASTIC LAB（捏一下再走）是一个全屏的 3D 解压玩具。橡胶小黄鸭、果冻、液态金属和硅胶都可以捏扁、拉长，松手后会以各自的方式回弹。实时 3D 交互需要 WebGL 2。
 
 互动灵感来自 [Adult Swim 的 Elastic Man](https://www.adultswim.com/etcetera/elastic-man)。
 
 ## 本地启动
 
-使用 Node.js 20.19+ 或 22.12+。
+使用 Node.js 20.19 或更高的 20.x 版本，或者 22.12 及以上版本。
 
 ```powershell
 git clone https://github.com/Chankeep/elastic-lab.git
@@ -21,6 +21,14 @@ npm run dev
 - 触屏上单指拖动可拉伸，短按可按压。两指抓住不同位置后可拉开或捏合。
 - 双击、`R` 或右上角复位按钮会恢复形状和视角。`M` 或右上角扬声器按钮可切换音效。
 - 右上角画质菜单默认使用 `Auto`，括号内显示当前档位。可选择 `High`、`Medium` 或 `Low` 锁定画质。所选模式会在当前浏览器保留。
+
+## 构建小红书小工具
+
+```sh
+npm run build:minitool
+```
+
+上传包生成在 `.local/minitool/elastic-lab-xiaohongshu.zip`。ZIP 根目录是 `index.html`，包含经典脚本、样式和四张玩具缩略图。拟音随脚本打包，可离线解码。支持的小红书客户端使用容器接口保存画质，并为顶部胶囊按钮留出空间。WebGL 2 不可用时可以浏览静态玩具预览。 [小红书小工具开发文档](https://miniapp-sandbox.xiaohongshu.com/minitool/doc)
 
 ## 实现
 
@@ -51,3 +59,9 @@ npm run test:e2e
 ## 相关作品
 
 - [城市飞鸟图鉴](https://github.com/Chankeep/city-bird-pack)
+
+## 许可
+
+项目代码和项目自行渲染的素材采用 MIT 许可。分发代码副本或实质部分时，请保留版权声明和许可全文。 [MIT License](LICENSE)
+
+拟音取自 CC0 录音。Three.js 采用 MIT 许可。浏览器构建附带 `LICENSES.txt`，小工具脚本内嵌对应的版权和许可声明。 [拟音来源](src/audio/assets/SOURCES.md) · [Three.js 许可证](licenses/three-MIT.txt)

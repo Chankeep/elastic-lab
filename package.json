@@ -2,10 +2,12 @@
   "name": "elastic-lab",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:minitool": "tsc --noEmit && node scripts/build-minitool.mjs",
     "preview": "vite preview",
     "test:physics": "node --test tests/physics.test.mjs",
     "test:e2e": "playwright test"
@@ -16,6 +18,8 @@
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "@types/three": "0.183.1",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.3",
     "typescript": "5.6.2",
     "vite": "7.3.8"
   }

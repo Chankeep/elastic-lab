@@ -33,8 +33,24 @@ interface DragSound {
   nextControlTime: number
 }
 
+function embeddedFoleyBytes(): ArrayBuffer {
+  const binary = atob(__MINITOOL_FOLEY__)
+  const buffer = new ArrayBuffer(binary.length)
+  const bytes = new Uint8Array(buffer)
+  for (let i = 0; i < bytes.length; i++) bytes[i] = binary.charCodeAt(i)
+  return buffer
+}
+
+function decodeMinitoolFoley(context: AudioContext, encoded: ArrayBuffer): Promise<AudioBuffer> {
+  // Older WebViews can accept callbacks even when they do not return a Promise.
+  return new Promise((resolve, reject) => {
+    const decoding = context.decodeAudioData(encoded, resolve, reject)
+    if (decoding) void decoding.catch(reject)
+  })
+}
+
 export class ElasticAudio {
-  private readonly audioFile = fetch(foleyUrl)
+  private readonly audioFile = __MINITOOL__ ? null : fetch(foleyUrl)
     .then(response => response.ok ? response.arrayBuffer() : null)
     .catch(() => null)
   private soundEnabled = true
@@ -69,9 +85,10 @@ export class ElasticAudio {
       this.master?.gain.setTargetAtTime(outputLevel, context.currentTime, 0.025)
       if (context.state !== 'running' && !this.resumePending) {
         this.resumePending = context.resume()
-        void this.resumePending.catch(() => {}).finally(() => {
+        const clearResumePending = () => {
           this.resumePending = null
-        })
+        }
+        void this.resumePending.then(clearResumePending, clearResumePending)
       }
     } catch {
       // The physical interaction remains available where Web Audio is restricted.
@@ -171,9 +188,12 @@ export class ElasticAudio {
     compressor.connect(context.destination)
     this.context = context
     this.master = master
-    this.decoding = this.audioFile.then(async encoded => {
+    const audioBytes = __MINITOOL__ ? Promise.resolve().then(embeddedFoleyBytes) : this.audioFile!
+    this.decoding = audioBytes.then(async encoded => {
       if (!encoded || this.disposed) return
-      const sprite = await context.decodeAudioData(encoded)
+      const sprite = __MINITOOL__
+        ? await decodeMinitoolFoley(context, encoded)
+        : await context.decodeAudioData(encoded)
       if (!this.disposed && sprite.duration >= slotDuration * 3 + releaseOffset + releaseDuration) this.sprite = sprite
     }).catch(() => {})
   }

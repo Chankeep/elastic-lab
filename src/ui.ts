@@ -24,8 +24,11 @@ export function createInterface(root: HTMLElement, actions: Actions) {
   root.innerHTML = `
     <div class="stage">
       <canvas class="viewport" aria-label="3D elastic object"></canvas>
-      <div class="graphics-message" role="alert" hidden></div>
-      <p class="loading-message" role="status">Loading material</p>
+      <div class="stage-preview">
+        ${__MINITOOL__ ? `<img class="preview-thumbnail" src="${duckThumbnail}" width="160" height="120" alt="">` : ''}
+        <div class="graphics-message" role="alert" hidden></div>
+        <p class="loading-message" role="status">${__MINITOOL__ ? '正在载入 3D 玩具…' : 'Loading material'}</p>
+      </div>
     </div>
     <div class="tools" aria-label="Scene controls">
       <div class="quality-menu">
@@ -60,6 +63,7 @@ export function createInterface(root: HTMLElement, actions: Actions) {
   const canvas = root.querySelector('canvas')!
   const status = root.querySelector<HTMLElement>('.graphics-message')!
   const loading = root.querySelector<HTMLElement>('.loading-message')!
+  const preview = root.querySelector<HTMLImageElement>('.preview-thumbnail')
   const quality = root.querySelector<HTMLSelectElement>('.quality-control')!
   const autoQuality = quality.options[0]
   const reset = root.querySelector<HTMLButtonElement>('[data-action="reset"]')!
@@ -84,12 +88,17 @@ export function createInterface(root: HTMLElement, actions: Actions) {
     select(kind: BodyKind) {
       root.dataset.material = kind
       for (const sample of samples) sample.setAttribute('aria-pressed', String(sample.dataset.kind === kind))
+      const selected = preview && objects.find(object => object.kind === kind)
+      if (preview && selected) preview.src = selected.thumbnail
     },
     setSound(enabled: boolean) {
       sound.setAttribute('aria-pressed', String(enabled))
     },
     setQualityMode(mode: QualityMode) {
       quality.value = mode
+    },
+    setQualitySaved(saved: boolean) {
+      quality.title = saved ? 'Graphics quality' : '画质已调整，仅在本次打开时生效'
     },
     setEffectiveQuality(tier: QualityTier) {
       autoQuality.textContent = `Auto (${qualityLabels[tier]})`
